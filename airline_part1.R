@@ -12,8 +12,7 @@ labels <- c("Carrier", "Weather", "NAS", "Security", "Late Aircraft")
 # Part 1: Goodness-of-fit test (did the causes change from 2023 to 2024?)
 # H0: 2024 delays follow the 2023 proportions
 
-# Add up the delays for each cause in each year. Blank rows are skipped, and
-# totals are rounded because BTS splits some delays between several causes.
+# Add up the delays for each cause in each year.
 count23 <- round(colSums(d23[causes], na.rm = TRUE))
 count24 <- round(colSums(d24[causes], na.rm = TRUE))
 
