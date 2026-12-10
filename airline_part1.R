@@ -1,7 +1,7 @@
 # MA 320 Project 5: Airline delay data
 
 # Read in the 2023 and 2024 airline delay data
-d23 <- read.csv("Airline_Delay_Cause2023.csv")
+d23 <- read.csv("Airline_Delay_Cause.csv")
 d24 <- read.csv("Airline_Delay_Cause2024.csv")
 
 # Pick the columns for the five delay causes (number of delayed flights),
@@ -12,7 +12,8 @@ labels <- c("Carrier", "Weather", "NAS", "Security", "Late Aircraft")
 # Part 1: Goodness-of-fit test (did the causes change from 2023 to 2024?)
 # H0: 2024 delays follow the 2023 proportions
 
-# Add up the delays for each cause in each year.
+# Add up the delays for each cause in each year. Blank rows are skipped, and
+# totals are rounded because BTS splits some delays between several causes.
 count23 <- round(colSums(d23[causes], na.rm = TRUE))
 count24 <- round(colSums(d24[causes], na.rm = TRUE))
 
@@ -34,3 +35,50 @@ barplot(100 * rbind(p23, p24), beside = TRUE, names.arg = labels,
         col = c("gray", "steelblue"), legend.text = c("2023", "2024"),
         args.legend = list(x = "top"), ylim = c(0, 40),
         ylab = "Percent of delays", main = "Delay Causes: 2023 vs. 2024")
+
+
+# Combine 2023 and 2024 to test Airline vs Delay independence
+library(dplyr)
+
+d2324Total <- bind_rows(
+  "2023" = d23,
+  "2024" = d24,
+  .id = "year"
+)
+
+
+############## Chi squared test to test independence
+
+# Calculate the total delayed and not-delayed counts for each airline
+
+carrier_summary <- d2324Total %>%
+  group_by(carrier_name) %>%
+  summarise(
+    Delayed = sum(arr_del15, na.rm = TRUE),
+    Total_Flights = sum(arr_flights, na.rm = TRUE)
+  ) %>%
+  mutate(
+    Not_Delayed = Total_Flights - Delayed
+  )
+
+print(carrier_summary)
+
+
+# create the contingency table
+
+delay_matrix <- as.matrix(carrier_summary[, c("Delayed", "Not_Delayed")])
+rownames(delay_matrix) <- carrier_summary$carrier_name
+
+print(delay_matrix)
+
+
+# Run the chi-square test of independence
+
+chisq.test(delay_matrix, correct = FALSE)
+
+
+# Calculate the expected delay to find which airline differed
+
+
+
+
