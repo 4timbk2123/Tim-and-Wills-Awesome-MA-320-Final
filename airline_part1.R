@@ -78,6 +78,25 @@ chisq.test(delay_matrix, correct = FALSE)
 
 
 # Calculate the expected delay to find which airline differed
+# Expected = ((Row total)(Column total)) / (Main total)
+
+Expected_example <- ((sum(delay_matrix[1, ])* sum(delay_matrix[ ,1])) / sum(delay_matrix))
+Expected_example
+
+
+# Calculate expected directly from the chi squared test
+expectedChisq <- chisq.test(delay_matrix, correct = FALSE)$expected
+expectedChisq
+
+
+# Calculate the standard residual delay to find which airline differed
+# Standard Residual = (Observed - Expected) / (Sqrt{Expected})
+
+stresidualChisq <- chisq.test(delay_matrix, correct = FALSE)$stdres
+stresidualChisq
+
+
+
 
 
 
